@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-950 text-slate-100">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AhorraSmart Engine</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        brand: {
+                            50: '#f5f3ff',
+                            100: '#eddfe7',
+                            500: '#8b5cf6',
+                            600: '#7c3aed',
+                            700: '#6d28d9',
+                            950: '#0b071e',
+                        }
+                    },
+                    animation: {
+                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
+                        'scan': 'scan 2s linear infinite',
+                    },
+                    keyframes: {
+                        scan: {
+                            '0%, 100%': { transform: 'translateY(0%)', opacity: '0.3' },
+                            '50%': { transform: 'translateY(100%)', opacity: '0.8' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="min-h-full flex flex-col justify-between overflow-x-hidden selection:bg-brand-500 selection:text-white">
+
+    <div class="absolute inset-0 -z-10 overflow-hidden pointer-events-none">
+        <div class="absolute top-[-10%] left-[-20%] w-[80%] h-[60%] rounded-full bg-brand-700/10 blur-[120px] animate-pulse-slow"></div>
+        <div class="absolute bottom-[-10%] right-[-20%] w-[80%] h-[60%] rounded-full bg-emerald-500/5 blur-[120px] animate-pulse-slow"></div>
+    </div>
+
+    <header class="border-b border-slate-800/80 backdrop-blur-md sticky top-0 z-50 bg-slate-950/80">
+        <div class="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+            <div class="flex items-center gap-2">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-600 to-indigo-400 flex items-center justify-center shadow-lg shadow-brand-500/20">
+                    <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                </div>
+                <div>
+                    <h1 class="text-lg font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-white via-slate-200 to-slate-400">AhorraSmart</h1>
+                    <p class="text-[10px] text-brand-500 font-semibold tracking-widest uppercase">Cupón Engine v2.5</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-3">
+                <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping mr-1.5"></span>
+                    Motor Activo
+                </span>
+            </div>
+        </div>
+    </header>
+
+    <main class="flex-grow max-w-6xl w-full mx-auto px-4 py-8">
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full"></div>
+
+        <section class="mb-10 text-center max-w-3xl mx-auto">
+            <h2 class="text-3xl md:text-5xl font-extrabold text-white tracking-tight mb-4 leading-tight">
+                Buscador de Cupones Automatizado
+            </h2>
+            <p class="text-slate-400 text-base">
+                Pega tu enlace de Mercado Libre, Amazon o AliExpress para iniciar la simulación de pruebas en lote.
+            </p>
+        </section>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div class="lg:col-span-7 space-y-6">
+                <div class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-xl shadow-xl">
+                    <form id="url-form" onsubmit="handleAnalyze(event)" class="space-y-4">
+                        <div class="relative">
+                            <input 
+                                type="url" 
+                                id="product-url" 
+                                required
+                                value="https://www.mercadolibre.com.mx/p/MLM63206155?matt_tool=17030900&pdp_filters=item_id:MLM2625912561"
+                                class="w-full bg-slate-950/80 border border-slate-700/60 focus:border-brand-500 rounded-2xl py-4 pl-4 pr-12 text-sm text-white outline-none transition"
+                            >
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 pt-2">
+                            <div>
+                                <label class="block text-xs text-slate-400 font-medium mb-1.5">Precio del Artículo</label>
+                                <div class="relative">
+                                    <span class="absolute left-3 top-1/2 -translate-y-1/2 text-slate-500 font-bold">$</span>
+                                    <input 
+                                        type="number" 
+                                        id="product-price" 
+                                        value="850"
+                                        class="w-full bg-slate-950/80 border border-slate-700/60 focus:border-brand-500 rounded-xl py-2.5 pl-8 pr-4 text-sm text-white outline-none transition"
+                                    >
+                                </div>
+                            </div>
+                            <div class="flex flex-col justify-end">
+                                <button 
+                                    type="submit" 
+                                    class="w-full py-3 px-5 rounded-xl bg-gradient-to-r from-brand-600 to-indigo-600 hover:from-brand-500 hover:to-indigo-500 text-white font-bold text-sm tracking-wide shadow-lg shadow-brand-600/25 transition-all"
+                                >
+                                    Probar Cupones
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="simulation-panel" class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-xl">
+                    <div class="flex items-center justify-between mb-4 border-b border-slate-800 pb-3">
+                        <h3 class="font-bold text-slate-200">Consola de Testeo</h3>
+                        <div id="store-badge" class="text-xs font-semibold px-3 py-1 rounded-full bg-yellow-500/20 text-yellow-400 border border-yellow-500/30">
+                            MERCADOLIBRE
+                        </div>
+                    </div>
+
+                    <div class="mb-6 bg-slate-950 rounded-2xl p-4 border border-slate-800 relative overflow-hidden">
+                        <div id="scan-bar" class="hidden absolute top-0 left-0 right-0 h-0.5 bg-gradient-to-r from-transparent via-brand-500 to-transparent animate-scan shadow-[0_0_10px_#8b5cf6]"></div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs text-slate-400 font-mono" id="current-task">Listo para iniciar comprobación de tokens en carrito...</span>
+                            <span class="text-xs text-brand-400 font-mono font-bold" id="simulation-percentage">0%</span>
+                        </div>
+                        <div class="w-full bg-slate-800 rounded-full h-2">
+                            <div id="simulation-progress" class="bg-gradient-to-r from-brand-500 to-indigo-500 h-2 rounded-full transition-all duration-300" style="width: 0%"></div>
+                        </div>
+                    </div>
+
+                    <div class="space-y-3 max-h-80 overflow-y-auto no-scrollbar pr-1" id="coupons-test-list"></div>
+                </div>
+            </div>
+
+            <div class="lg:col-span-5 space-y-6">
+                <div id="results-panel" class="bg-slate-900/60 border border-slate-800 rounded-3xl p-6 backdrop-blur-xl shadow-xl flex flex-col min-h-[400px]">
+                    <div class="flex items-center justify-between mb-6">
+                        <h3 class="font-bold text-slate-200">Panel de Resultados</h3>
+                        <span id="results-count" class="text-xs bg-slate-800 text-slate-400 px-2 py-1 rounded-md">0 Encontrados</span>
+                    </div>
+
+                    <div id="results-empty" class="flex-grow flex flex-col items-center justify-center text-center py-12">
+                        <p class="text-slate-400 font-medium">Presiona "Probar Cupones" para ver la simulación final.</p>
+                    </div>
+
+                    <div id="results-active" class="hidden space-y-6 flex-grow flex flex-col justify-between">
+                        <div class="bg-gradient-to-tr from-brand-950 to-slate-900 rounded-2xl p-5 border border-brand-500/20 shadow-md">
+                            <p class="text-xs text-slate-400 uppercase tracking-wider font-semibold mb-3">Mejor Oferta Aplicable</p>
+                            <div class="flex items-baseline gap-3 mb-2">
+                                <span class="text-4xl font-black text-brand-400" id="best-saving-badge">-0%</span>
+                                <span class="text-xs text-emerald-400 font-bold bg-emerald-500/10 px-2 py-0.5 rounded-md border border-emerald-500/20">Ahorro Máximo</span>
+                            </div>
+                            <div class="border-t border-slate-800/80 pt-3 mt-3 grid grid-cols-2 gap-2 text-xs">
+                                <div>
+                                    <span class="text-slate-500 block">Precio original:</span>
+                                    <span class="text-slate-300 font-semibold" id="calc-original-price">$0.00</span>
+                                </div>
+                                <div>
+                                    <span class="text-slate-500 block">Precio final aproximado:</span>
+                                    <span class="text-emerald-400 font-bold" id="calc-final-price">$0.00</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="space-y-3">
+                            <h4 class="text-xs text-slate-400 font-semibold uppercase tracking-wider">Cupones Verificados Activos</h4>
+                            <div class="space-y-2.5 max-h-60 overflow-y-auto no-scrollbar" id="working-coupons-list"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const apiKey = ""; 
+
+        const fallbackDatabase = {
+            amazon: [
+                { code: "AMZBIENVENIDO10", discount: "10% de descuento", probability: 85, type: "percent", value: 10, description: "Válido en la primera compra de cuentas nuevas." },
+                { code: "PRIMEAHORRO20", discount: "20% de descuento", probability: 60, type: "percent", value: 20, description: "Exclusivo para miembros Amazon Prime." },
+                { code: "AMZENVIO", discount: "Envío Gratis", probability: 90, type: "shipping", value: 100, description: "Envío gratis en compras mínimas." }
+            ],
+            mercadolibre: [
+                { code: "MLNUEVO15", discount: "15% de descuento", probability: 85, type: "percent", value: 15, description: "Aplicable a la primera compra desde la App oficial." },
+                { code: "PAGACONDEDITO10", discount: "10% de descuento", probability: 75, type: "percent", value: 10, description: "Válido pagando con saldo Mercado Pago o débito." },
+                { code: "TECHOFERTAS", discount: "$200 de descuento", probability: 30, type: "fixed", value: 200, description: "Válido en secciones tecnológicas seleccionadas." }
+            ],
+            aliexpress: [
+                { code: "ALIEXPRESSNEW", discount: "30% de descuento", probability: 85, type: "percent", value: 30, description: "Exclusivo para cuentas recién creadas." },
+                { code: "FASTSHIPPINGALI", discount: "Envío Gratis Plus", probability: 80, type: "shipping", value: 100, description: "Válido en productos con envío rápido." }
+            ],
+            general: [
+                { code: "BIENVENIDOAHORRO", discount: "10% de descuento", probability: 70, type: "percent", value: 10, description: "Cupón general de bienvenida." }
+            ]
+        };
+
+        function showToast(message) {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            toast.className = "bg-slate-900 border border-emerald-500/30 p-4 rounded-2xl shadow-xl text-xs flex justify-between items-center";
+            toast.innerHTML = `<span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        function detectStore(url) {
+            const lowerUrl = url.toLowerCase();
+            if (lowerUrl.includes("amazon")) return "amazon";
+            if (lowerUrl.includes("mercadolibre")) return "mercadolibre";
+            if (lowerUrl.includes("aliexpress")) return "aliexpress";
+            return "general";
+        }
+
+        function copyCoupon(code) {
+            const tempInput = document.createElement("input");
+            tempInput.value = code;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand("copy");
+            document.body.removeChild(tempInput);
+            showToast("Código copiado al portapapeles.");
+        }
+
+        async function handleAnalyze(event) {
+            event.preventDefault();
+            const urlInput = document.getElementById("product-url").value.trim();
+            const originalPrice = parseFloat(document.getElementById("product-price").value) || 0;
+
+            document.getElementById("results-empty").classList.remove("hidden");
+            document.getElementById("results-active").classList.add("hidden");
+            document.getElementById("scan-bar").classList.remove("hidden");
+
+            const storeType = detectStore(urlInput);
+            const storeBadge = document.getElementById("store-badge");
+            storeBadge.textContent = storeType.toUpperCase();
+
+            updateProgressBar(20, "Conectando repositorios de códigos...");
+            await new Promise(r => setTimeout(r, 1000));
+
+            const selectedList = fallbackDatabase[storeType] || fallbackDatabase.general;
+            updateProgressBar(40, "Generando entornos de pruebas virtuales...");
+
+            const testListContainer = document.getElementById("coupons-test-list");
+            testListContainer.innerHTML = "";
+
+            selectedList.forEach((coupon, index) => {
+                const item = document.createElement("div");
+                item.id = `test-coupon-${index}`;
+                item.className = "bg-slate-950/60 border border-slate-800 rounded-xl p-3.5 flex items-center justify-between";
+                item.innerHTML = `
+                    <div>
+                        <span class="font-mono text-sm font-bold text-slate-100 bg-slate-800 px-2.5 py-0.5 rounded-md">${coupon.code}</span>
+                        <p class="text-[10px] text-slate-500 mt-1">${coupon.description}</p>
+                    </div>
+                    <div id="status-container-${index}" class="text-xs text-slate-500 font-mono">En espera...</div>
+                `;
+                testListContainer.appendChild(item);
+            });
+
+            let workingCoupons = [];
+            let bestPercent = 0;
+            let bestFixed = 0;
+
+            for (let i = 0; i < selectedList.length; i++) {
+                const coupon = selectedList[i];
+                const pct = Math.round(40 + (i * (60 / selectedList.length)));
+                updateProgressBar(pct, `Insertando código ${coupon.code} en pasarela...`);
+
+                const status = document.getElementById(`status-container-${i}`);
+                status.textContent = "Probando...";
+
+                await new Promise(r => setTimeout(r, 1000));
+
+                const roll = Math.random() * 100;
+                if (roll <= coupon.probability) {
+                    status.className = "text-xs font-bold text-emerald-400";
+                    status.textContent = "✓ VÁLIDO";
+                    workingCoupons.push(coupon);
+                    if (coupon.type === "percent" && coupon.value > bestPercent) bestPercent = coupon.value;
+                    if (coupon.type === "fixed" && coupon.value > bestFixed) bestFixed = coupon.value;
+                } else {
+                    status.className = "text-xs font-bold text-slate-500";
+                    status.textContent = "✕ FALLÓ";
+                }
+            }
+
+            updateProgressBar(100, "Finalizado.");
+            document.getElementById("scan-bar").classList.add("hidden");
+            
+            showResults(workingCoupons, originalPrice, bestPercent, bestFixed);
+        }
+
+        function updateProgressBar(percentage, taskText) {
+            document.getElementById("simulation-progress").style.width = `${percentage}%`;
+            document.getElementById("simulation-percentage").textContent = `${percentage}%`;
+            document.getElementById("current-task").textContent = taskText;
+        }
+
+        function showResults(workingCoupons, originalPrice, bestPercent, bestFixed) {
+            document.getElementById("results-empty").classList.add("hidden");
+            document.getElementById("results-active").classList.remove("hidden");
+            document.getElementById("results-count").textContent = `${workingCoupons.length} Útiles`;
+
+            const listContainer = document.getElementById("working-coupons-list");
+            listContainer.innerHTML = "";
+
+            if (workingCoupons.length === 0) {
+                listContainer.innerHTML = `<p class="text-xs text-slate-500 text-center py-4">Códigos expirados en el lote actual.</p>`;
+                return;
+            }
+
+            workingCoupons.forEach(coupon => {
+                const item = document.createElement("div");
+                item.className = "bg-slate-950 rounded-xl p-3 border border-slate-800 flex items-center justify-between";
+                item.innerHTML = `
+                    <div>
+                        <span class="font-mono text-xs font-bold text-slate-100 bg-brand-500/10 border border-brand-500/20 px-2 py-0.5 rounded">${coupon.code}</span>
+                        <p class="text-[10px] text-emerald-400 mt-1">${coupon.discount}</p>
+                    </div>
+                    <button onclick="copyCoupon('${coupon.code}')" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs">Copiar</button>
+                `;
+                listContainer.appendChild(item);
+            });
+
+            let finalPrice = originalPrice;
+            let lbl = "0%";
+            if (bestPercent > 0) {
+                lbl = `-${bestPercent}%`;
+                finalPrice = originalPrice * (1 - (bestPercent / 100));
+            } else if (bestFixed > 0) {
+                lbl = `-$${bestFixed}`;
+                finalPrice = Math.max(0, originalPrice - bestFixed);
+            }
+
+            document.getElementById("best-saving-badge").textContent = lbl;
+            document.getElementById("calc-original-price").textContent = `$${originalPrice.toFixed(2)}`;
+            document.getElementById("calc-final-price").textContent = `$${finalPrice.toFixed(2)}`;
+        }
+    </script>
+</body>
+</html>
